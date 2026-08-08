@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d10">
+  <title>Matter Lab — Visual Physics Sandbox</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">COMPUTATIONAL MATERIALS LAB · 2D</p>
+        <h1>Matter Lab</h1>
+      </div>
+      <div class="status"><span class="status-dot"></span><span id="statusText">Simulation running</span></div>
+    </header>
+
+    <section class="workspace">
+      <aside class="panel controls">
+        <div class="panel-heading">
+          <div><p class="section-label">ENVIRONMENT</p><h2>Conditions</h2></div>
+          <button class="icon-button" id="resetButton" title="Reset simulation">↻</button>
+        </div>
+
+        <label class="control">
+          <span><b>Gravity</b><output id="gravityValue">1.0 g</output></span>
+          <input id="gravity" type="range" min="-0.4" max="2.5" value="1" step="0.1">
+        </label>
+        <label class="control">
+          <span><b>Wind</b><output id="windValue">0.0</output></span>
+          <input id="wind" type="range" min="-2" max="2" value="0" step="0.1">
+        </label>
+        <label class="control">
+          <span><b>Temperature</b><output id="temperatureValue">22 °C</output></span>
+          <input id="temperature" type="range" min="-50" max="1300" value="22" step="1">
+        </label>
+        <div class="temperature-presets" id="temperaturePresets">
+          <button data-temp="-10">Freeze</button>
+          <button data-temp="22">Room</button>
+          <button data-temp="110">Boil</button>
+          <button data-temp="1150">Melt metal</button>
+        </div>
+        <label class="control">
+          <span><b>Chamber pressure</b><output id="pressureValue">1.00 atm</output></span>
+          <input id="pressure" type="range" min="0.2" max="10" value="1" step="0.1">
+        </label>
+        <label class="control">
+          <span><b>Liquid viscosity</b><output id="viscosityValue">Medium</output></span>
+          <input id="viscosity" type="range" min="0" max="1" value="0.42" step="0.01">
+        </label>
+        <label class="control">
+          <span><b>Liquid density</b><output id="densityValue">1.0</output></span>
+          <input id="density" type="range" min="0.3" max="2" value="1" step="0.05">
+        </label>
+        <label class="control">
+          <span><b>Container tilt</b><output id="tiltValue">0°</output></span>
+          <input id="tilt" type="range" min="-18" max="18" value="0" step="1">
+        </label>
+        <label class="control">
+          <span><b>Simulation speed</b><output id="speedValue">1.0×</output></span>
+          <input id="simulationSpeed" type="range" min="0.25" max="3" value="1" step="0.25">
+        </label>
+
+        <div class="divider"></div>
+        <p class="section-label">ADD TO CHAMBER</p>
+        <div class="tool-grid" id="toolGrid">
+          <button class="tool active" data-material="water"><span class="swatch water"></span>Water</button>
+          <button class="tool" data-material="oil"><span class="swatch oil"></span>Oil</button>
+          <button class="tool" data-material="metal"><span class="swatch metal"></span>Metal</button>
+          <button class="tool" data-material="rubber"><span class="swatch rubber"></span>Rubber</button>
+          <button class="tool" data-material="ice"><span class="swatch ice"></span>Ice</button>
+          <button class="tool" data-material="mercury" title="Liquid metal · 13.53 g/cm³ · freezes −38.8 °C"><span class="swatch mercury"></span>Mercury</button>
+          <button class="tool" data-material="ethanol" title="Volatile liquid · 0.789 g/cm³ · boils 78.4 °C"><span class="swatch ethanol"></span>Ethanol</button>
+          <button class="tool" data-material="aluminum" title="Metal · 2.70 g/cm³ · melts 660.3 °C"><span class="swatch aluminum"></span>Aluminum</button>
+          <button class="tool" data-material="paraffin" title="Phase-change wax · 0.90 g/cm³ · melts near 47 °C"><span class="swatch paraffin"></span>Paraffin</button>
+          <button class="tool" data-material="stone" title="Dense rigid solid · 2.65 g/cm³"><span class="swatch stone"></span>Stone</button>
+          <button class="tool" data-material="sand" title="Granular material · 1.60 g/cm³"><span class="swatch sand"></span>Sand</button>
+          <button class="tool" data-material="coal" title="Carbon-rich sedimentary rock · approximately 1.35 g/cm³"><span class="swatch coal"></span>Coal</button>
+          <button class="tool" data-material="graphite" title="Crystalline carbon allotrope · 2.26 g/cm³"><span class="swatch graphite"></span>Graphite</button>
+        </div>
+        <div class="material-card" id="materialCard" aria-live="polite"></div>
+        <div class="chemistry-builder-disabled">
+        <label class="formula-search">
+          <span>Target substance or formula</span>
+          <input id="targetInput" list="compoundOptions" placeholder="e.g. Water or H2O" autocomplete="off">
+          <datalist id="compoundOptions"></datalist>
+        </label>
+        <div class="recipe" id="recipePanel">Choose a known compound or enter a chemical formula.</div>
+        <div class="element-search-row">
+          <input id="elementSearch" placeholder="Find an element…">
+          <button id="clearTrayButton">Clear</button>
+        </div>
+        <div class="periodic-table" id="periodicTable"></div>
+        <div class="assembly">
+          <span class="section-label">ASSEMBLY TRAY</span>
+          <div class="assembly-items" id="assemblyTray"><em>Click elements to add atoms</em></div>
+          <button class="combine-button" id="combineButton" disabled>Combine elements</button>
+          <p class="combine-message" id="combineMessage"></p>
+        </div>
+        </div>
+        <p class="hint">Choose a material, then click or drag inside the chamber to add it. The panel scrolls independently.</p>
+      </aside>
+
+      <section class="stage-card">
+        <div class="stage-toolbar">
+          <div class="toolbar-actions">
+            <div class="segmented">
+              <button id="pauseButton" title="Space">Pause</button>
+              <button id="clearButton" title="C">Clear</button>
+            </div>
+            <select id="scenarioSelect" aria-label="Load an experiment">
+              <option value="">Load experiment…</option>
+              <option value="water-cycle">Water cycle</option>
+              <option value="buoyancy">Buoyancy test</option>
+              <option value="freezing">Freeze water</option>
+              <option value="molten-metal">Melt and cast metal</option>
+            </select>
+            <button class="snapshot-button" id="snapshotButton" title="Save the chamber as an image">Snapshot</button>
+            <button class="snapshot-button active-overlay" id="visualizeButton" title="Show or hide force fields">Fields on</button>
+          </div>
+          <div class="readouts">
+            <span><b id="particleCount">0</b> particles</span>
+            <span><b id="fpsValue">60</b> fps</span>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="simulation" aria-label="Interactive material simulation"></canvas>
+          <div class="instrument-label" aria-hidden="true">
+            <span>MODEL&nbsp; ML–02</span><span>GRID&nbsp; 32 px</span><span>Δt&nbsp; 16.67 ms</span>
+          </div>
+          <div class="temperature-badge" id="phaseBadge">Liquid phase</div>
+          <div class="empty-state" id="emptyState">
+            <div class="empty-icon">⌁</div>
+            <h3>Build an experiment</h3>
+            <p>Select a material, then click or drag in the chamber.</p>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel inspector">
+        <p class="section-label">LIVE ANALYSIS</p>
+        <h2>What is happening</h2>
+        <div class="observation" id="observation">
+          Add a material to begin. Matter Lab will explain buoyancy, flow, phase changes, and forces as they happen.
+        </div>
+        <div class="metric-list">
+          <div><span>Dominant phase</span><b id="phaseMetric">—</b></div>
+          <div class="chemistry-builder-disabled"><span>Substance</span><b id="substanceMetric">—</b></div>
+          <div class="chemistry-builder-disabled"><span>Formula</span><b id="formulaMetric">—</b></div>
+          <div class="chemistry-builder-disabled"><span>Molar mass</span><b id="molarMassMetric">—</b></div>
+          <div><span>Flow speed</span><b id="speedMetric">—</b></div>
+          <div><span>Pressure</span><b id="pressureMetric">1.00 atm</b></div>
+          <div><span>Chamber temperature</span><b id="chamberTempMetric">22 °C</b></div>
+          <div><span>Target temperature</span><b id="targetTempMetric">22 °C</b></div>
+          <div><span>Gravity field</span><b id="gravityMetric">9.81 m/s²</b></div>
+          <div><span>Medium density</span><b id="densityMetric">1.00 g/cm³</b></div>
+          <div><span>Effective boiling point</span><b id="boilingMetric">—</b></div>
+          <div><span>Relative volume</span><b id="volumeMetric">—</b></div>
+          <div><span>Material regime</span><b id="regimeMetric">—</b></div>
+          <div><span>Energy</span><b id="energyMetric">Low</b></div>
+        </div>
+        <div class="chemistry-builder-disabled" id="elementDetail"></div>
+        <div class="legend">
+          <span><i class="dot blue"></i>Liquid flow</span>
+          <span><i class="dot white"></i>Solid matter</span>
+          <span><i class="dot amber"></i>Thermal transition</span>
+        </div>
+        <div class="academic-note">
+          <b>MODEL ASSUMPTIONS</b>
+          <p>Phase boundaries use a pressure-adjusted equilibrium approximation. Gas volume follows a Boyle-like response; condensed phases use amplified thermal-expansion and compressibility coefficients for visibility.</p>
+        </div>
+      </aside>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
